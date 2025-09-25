@@ -239,6 +239,6 @@ This project demonstrates the following PM-relevant technical skills:
 
 ## 📞 Contact
 
-**Your Name** - [your-email@example.com](mailto:your-email@example.com)
+**Your Name** - [your-email@example.com](mailto:ygandhi2l@uwo.ca)
 
-Project Link: [https://github.com/yourusername/pm-portfolio](https://github.com/yourusername/pm-portfolio)
+Project Link: [https://github.com/yourusername/pm-portfolio](https://github.com/yasher3413/pm-portfolio)
