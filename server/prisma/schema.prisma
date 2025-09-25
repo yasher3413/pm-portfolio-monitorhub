@@ -1,0 +1,125 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String?
+  avatar    String?
+  provider  String   // google, github, local
+  providerId String? @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  favorites Favorite[]
+  searches  Search[]
+  subscriptions Subscription[]
+
+  @@map("users")
+}
+
+model Product {
+  id          String   @id @default(cuid())
+  name        String
+  brand       String?
+  model       String?
+  price       Float
+  originalPrice Float?
+  currency    String   @default("USD")
+  description String?
+  imageUrl    String?
+  productUrl  String
+  source      String   // amazon, bestbuy, newegg, etc.
+  sourceId    String   @unique
+  category    String   @default("monitor")
+  specifications Json? // Store as JSON
+  rating      Float?
+  reviewCount Int?
+  availability Boolean @default(true)
+  lastUpdated DateTime @default(now())
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relations
+  favorites Favorite[]
+  priceHistory PriceHistory[]
+
+  @@map("products")
+}
+
+model Favorite {
+  id        String   @id @default(cuid())
+  userId    String
+  productId String
+  createdAt DateTime @default(now())
+
+  // Relations
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, productId])
+  @@map("favorites")
+}
+
+model Search {
+  id        String   @id @default(cuid())
+  userId    String?
+  query     String
+  filters   Json?    // Store search filters as JSON
+  results   Int      @default(0)
+  createdAt DateTime @default(now())
+
+  // Relations
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@map("searches")
+}
+
+model PriceHistory {
+  id        String   @id @default(cuid())
+  productId String
+  price     Float
+  date      DateTime @default(now())
+
+  // Relations
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@map("price_history")
+}
+
+model Subscription {
+  id        String   @id @default(cuid())
+  userId    String
+  email     String
+  status    String   @default("active") // active, inactive, unsubscribed
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, email])
+  @@map("subscriptions")
+}
+
+model Analytics {
+  id        String   @id @default(cuid())
+  event     String   // search, view_product, add_favorite, etc.
+  userId    String?
+  data      Json?    // Additional event data
+  timestamp DateTime @default(now())
+  ip        String?
+  userAgent String?
+
+  @@map("analytics")
+}

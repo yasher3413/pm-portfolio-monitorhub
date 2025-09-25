@@ -1,0 +1,44 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: jenkins-pipeline-config
+  namespace: jenkins
+data:
+  pipeline.yaml: |
+    name: pm-portfolio-pipeline
+    description: "PM Portfolio Monitor Aggregator CI/CD Pipeline"
+    
+    stages:
+      - name: "Code Quality"
+        steps:
+          - lint
+          - test
+          - security-scan
+      
+      - name: "Build & Package"
+        steps:
+          - build-frontend
+          - build-backend
+          - docker-build
+      
+      - name: "Deploy"
+        steps:
+          - deploy-staging
+          - integration-tests
+          - deploy-production
+    
+    notifications:
+      - slack:
+          channel: "#deployments"
+          webhook: "${SLACK_WEBHOOK_URL}"
+      - email:
+          recipients: ["dev-team@company.com"]
+    
+    environments:
+      staging:
+        namespace: "pm-portfolio-staging"
+        domain: "staging.monitorhub.com"
+      
+      production:
+        namespace: "pm-portfolio"
+        domain: "monitorhub.com"
